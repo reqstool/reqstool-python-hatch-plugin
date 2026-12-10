@@ -86,13 +86,24 @@ class ReqstoolBuildHook(BuildHookInterface):
 
         self.app.display_debug(f"[reqstool] generated {str(annotations_file)}")
 
+    def _get_test_result_patterns(self) -> List[str]:
+        """
+        Returns the configured test_results glob patterns as a list.
+
+        Accepts a list of patterns, or a bare string (treated as a single pattern) for backward compatibility.
+        """
+        patterns = self.config.get(self.CONFIG_TEST_RESULTS, [])
+        if isinstance(patterns, str):
+            return [patterns]
+        return list(patterns)
+
     def _append_to_sdist_tar_gz(self, version: str, build_data: Dict[str, Any], artifact_path: str) -> None:
         """
         Appends to sdist containing the annotations file and other necessary data.
         """
         dataset_directory: Path = Path(self.config.get(self.CONFIG_DATASET_DIRECTORY, self.INPUT_DIR_DATASET))
         reqstool_output_directory: Path = Path(self.config.get(self.CONFIG_OUTPUT_DIRECTORY, self.OUTPUT_DIR_REQSTOOL))
-        test_result_patterns: List[str] = self.config.get(self.CONFIG_TEST_RESULTS, [])
+        test_result_patterns: List[str] = self._get_test_result_patterns()
         requirements_file: Path = Path(dataset_directory, self.INPUT_FILE_REQUIREMENTS_YML)
         svcs_file: Path = Path(dataset_directory, self.INPUT_FILE_SOFTWARE_VERIFICATION_CASES_YML)
         mvrs_file: Path = Path(dataset_directory, self.INPUT_FILE_MANUAL_VERIFICATION_RESULTS_YML)
