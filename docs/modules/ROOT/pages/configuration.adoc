@@ -16,7 +16,7 @@ sources = ["src", "tests"]
 
 # Test result file pattern(s)
 # Default: "build/junit.xml"
-test_results = "build/junit.xml"
+test_results = ["build/junit.xml"]
 
 # Directory containing requirements.yml and optional files
 # Default: "docs/reqstool"
@@ -41,12 +41,13 @@ sources = ["src", "tests"]
 
 ==== test_results
 
-Path or pattern for test result files (JUnit XML).
+Array of paths or glob patterns for test result files (JUnit XML), as in the poetry plugin.
+A bare string is also accepted and treated as a single pattern.
 Defaults to `"build/junit.xml"`.
 
 [source,toml]
 ----
-test_results = "build/junit.xml"
+test_results = ["build/junit.xml"]
 ----
 
 ==== dataset_directory
