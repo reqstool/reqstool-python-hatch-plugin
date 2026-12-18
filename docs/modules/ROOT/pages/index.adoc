@@ -1,4 +1,5 @@
 = reqstool Python Hatch Plugin
+:page-aliases: 0.1.4@ROOT:index.adoc
 
 This Hatch build hook generates annotations and assembles reqstool data during `hatch build`. It collects decorated code using https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] and packages everything for consumption by the reqstool CLI.
 
