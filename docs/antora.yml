@@ -2,6 +2,6 @@
 
 name: reqstool-python-hatch-plugin
 title: Reqstool Python Hatch Plugin
-version: 0.1.4
+version: ~
 nav:
   - modules/ROOT/nav.adoc

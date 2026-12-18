@@ -1,3 +1,4 @@
+:page-aliases: 0.1.4@ROOT:configuration.adoc
 == Configuration
 
 The plugin is configured in your `pyproject.toml` file under `[tool.hatch.build.hooks.reqstool]`.
