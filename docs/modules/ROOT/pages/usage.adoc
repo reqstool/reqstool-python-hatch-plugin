@@ -9,7 +9,7 @@ Add the build hook to your `pyproject.toml`:
 [tool.hatch.build.hooks.reqstool]
 dependencies = ["reqstool-python-hatch-plugin"]
 sources = ["src", "tests"]
-test_results = "build/junit.xml"
+test_results = ["build/junit.xml"]
 dataset_directory = "docs/reqstool"
 output_directory = "build/reqstool"
 ----

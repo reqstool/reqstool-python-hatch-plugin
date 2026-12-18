@@ -27,7 +27,7 @@ Configure the plugin in `pyproject.toml`:
 ```toml
 [tool.hatch.build.hooks.reqstool]
 sources = ["src", "tests"]
-test_results = "build/**/junit.xml"
+test_results = ["build/**/junit.xml"]
 dataset_directory = "docs/reqstool"
 output_directory = "build/reqstool"
 ```
