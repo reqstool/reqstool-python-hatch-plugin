@@ -1,45 +1,219 @@
-:page-aliases: 0.1.4@ROOT:usage.adoc
-== Usage
+= Usage
+:description: Configure the reqstool Hatch plugin, build the sdist and check the status with the reqstool client.
 
-=== Basic Usage
+This page takes a Hatch project from decorated code to a passing `reqstool status`.
+The project layout is:
 
-Add the build hook to your `pyproject.toml`:
+[source,text]
+----
+mypackage/
+├── .gitignore
+├── pyproject.toml
+├── docs/
+│   └── reqstool/
+│       ├── requirements.yml
+│       ├── software_verification_cases.yml
+│       └── reqstool_config.yml
+├── src/
+│   └── mypackage/
+│       ├── __init__.py
+│       └── main.py
+└── tests/
+    └── test_main.py
+----
+
+== Write the dataset
+
+`docs/reqstool/requirements.yml` and `docs/reqstool/software_verification_cases.yml` describe what the code must do and how you verify it.
+They are plain YAML files that you write yourself.
+See xref:reqstool::files-and-directories.adoc[Files and directories] for the format.
+
+[source,yaml]
+----
+metadata:
+  urn: mypackage
+  variant: microservice
+  title: mypackage
+
+requirements:
+  - id: REQ_001
+    title: Hello function
+    significance: shall
+    description: The hello function shall return "hello".
+    categories: ["functional-suitability"]
+    revision: 0.0.1
+----
+
+[source,yaml]
+----
+cases:
+  - id: SVC_001
+    requirement_ids: ["REQ_001"]
+    title: Hello function returns hello
+    verification: automated-test
+    revision: 0.0.1
+----
+
+== Configure the project
+
+Add the plugin, the decorators package and the hook configuration to `pyproject.toml`.
+See xref:installation.adoc[Installation] for the plugin and xref:configuration.adoc[Configuration] for all keys.
 
 [source,toml]
 ----
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mypackage"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["reqstool-python-decorators"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mypackage"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["build/reqstool/annotations.yml"]
+
 [tool.hatch.build.hooks.reqstool]
 dependencies = ["reqstool-python-hatch-plugin"]
 sources = ["src", "tests"]
-test_results = ["build/junit.xml"]
+test_results = ["build/**/junit.xml"]
 dataset_directory = "docs/reqstool"
-output_directory = "build/reqstool"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+junit_family = "xunit2"
 ----
 
-=== Decorator Dependency
+Hatch leaves files that your `.gitignore` lists out of the sdist.
+This project ignores the build output:
 
-To use `@Requirements` and `@SVCs` decorators in your code, add the decorators package as a dependency:
-
-[source,toml]
+[source,text]
 ----
-[project]
-dependencies = ["reqstool-python-decorators"]
+build/
+dist/
+.venv/
 ----
 
-See https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] for decorator usage.
+Because `build/` is ignored, the `artifacts` entry adds the generated `annotations.yml` to the sdist.
+Without it, the sdist lacks the file that `reqstool_config.yml` points to.
 
-=== Running the Build
+== Decorate code and tests
+
+Put `@Requirements` on the code that implements a requirement and `@SVCs` on the test that verifies it.
+See xref:reqstool-python-decorators::usage.adoc[Python decorators] for all forms.
+
+[source,python]
+----
+from reqstool_python_decorators.decorators.decorators import Requirements
+
+
+@Requirements("REQ_001")
+def hello():
+    return "hello"
+----
+
+[source,python]
+----
+from reqstool_python_decorators.decorators.decorators import SVCs
+
+from mypackage.main import hello
+
+
+@SVCs("SVC_001")
+def test_hello():
+    assert hello() == "hello"
+----
+
+== Build
+
+Run the tests with JUnit XML output, then build:
 
 [source,bash]
 ----
+hatch test -- --junitxml=build/test-results/junit.xml
 hatch build
 ----
 
-=== Default Lifecycle
+`python -m build` works the same way.
 
-The plugin integrates into the Hatch build process:
+`hatch build` prints what the plugin does:
 
-1. `hatch build` is invoked
-2. The build hook scans `sources` directories for decorated code
-3. An `annotations.yml` is generated in the `output_directory`
-4. A `reqstool_config.yml` is created with paths for the package structure
-5. reqstool data is included in the built sdist/wheel package
+[source,text]
+----
+──────────────────────────────────── sdist ─────────────────────────────────────
+[reqstool] plugin ... loaded
+[reqstool] added reqstool_config.yml to dist/mypackage-0.1.0.tar.gz
+dist/mypackage-0.1.0.tar.gz
+──────────────────────────────────── wheel ─────────────────────────────────────
+[reqstool] plugin ... loaded
+dist/mypackage-0.1.0-py3-none-any.whl
+----
+
+The plugin does this:
+
+. Before each artifact, it scans the `sources` directories and writes `build/reqstool/annotations.yml`.
+. After the sdist, it appends `reqstool_config.yml` to the sdist. The file lists the dataset files, `annotations.yml` and the `test_results` patterns.
+
+The plugin appends only `reqstool_config.yml`.
+Hatch itself puts the other files in the sdist, with its usual rules.
+The sdist contains:
+
+[source,text]
+----
+mypackage-0.1.0/build/reqstool/annotations.yml
+mypackage-0.1.0/docs/reqstool/reqstool_config.yml
+mypackage-0.1.0/docs/reqstool/requirements.yml
+mypackage-0.1.0/docs/reqstool/software_verification_cases.yml
+mypackage-0.1.0/src/mypackage/__init__.py
+mypackage-0.1.0/src/mypackage/main.py
+mypackage-0.1.0/tests/test_main.py
+mypackage-0.1.0/.gitignore
+mypackage-0.1.0/pyproject.toml
+mypackage-0.1.0/PKG-INFO
+mypackage-0.1.0/reqstool_config.yml
+----
+
+The wheel contains no reqstool files.
+The test result files are in the sdist only when your `.gitignore` does not exclude them.
+`reqstool_config.yml` lists only their patterns.
+
+== Check the status
+
+The `reqstool_config.yml` in the sdist is not in your project root.
+Add one to the dataset directory so that the client finds the annotations and the test results.
+Paths are relative to the directory that you pass to `reqstool` with `-p`.
+
+[source,yaml]
+----
+language: python
+build: hatch
+resources:
+  requirements: requirements.yml
+  software_verification_cases: software_verification_cases.yml
+  annotations: ../../build/reqstool/annotations.yml
+  test_results:
+    - ../../build/**/junit.xml
+----
+
+[source,bash]
+----
+reqstool status local -p docs/reqstool
+----
+
+[source,text]
+----
+Requirements status · mypackage
+
+COMPLETE (1)
+  REQ_001             mypackage
+
+INCOMPLETE (0)
+1/1 complete · 0 incomplete · PASS
+----
+
+See xref:reqstool::files-and-directories.adoc[Files and directories] for the other keys.

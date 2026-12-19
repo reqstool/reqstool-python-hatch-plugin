@@ -1,0 +1,64 @@
+= Installation
+:description: Add the reqstool Hatch plugin to a project as a build hook dependency.
+
+The plugin is a Hatch build hook.
+Your build tool installs it into the isolated build environment, so you do not install it into your project.
+Declare it in `pyproject.toml`.
+
+== Add the build hook
+
+Add the plugin as a dependency of the `reqstool` build hook:
+
+[source,toml]
+----
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.hooks.reqstool]
+dependencies = ["reqstool-python-hatch-plugin"]
+----
+
+This works with `hatch build` and with `python -m build`.
+
+Listing the plugin in `build-system.requires` is equivalent:
+
+[source,toml]
+----
+[build-system]
+requires = ["hatchling", "reqstool-python-hatch-plugin"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.hooks.reqstool]
+----
+
+Use one of the two forms.
+Leave `hatchling` unpinned.
+Each plugin release depends on one exact `hatchling` release.
+If you pin another `hatchling` release, pip installs an older plugin release that matches it, without a warning.
+
+== Add the decorators package
+
+The decorators are part of your code, so add the package to your project dependencies:
+
+[source,toml]
+----
+[project]
+dependencies = ["reqstool-python-decorators"]
+----
+
+The plugin installs the decorators package into the build environment only.
+See xref:reqstool-python-decorators::installation.adoc[Python decorators installation].
+
+== Check the installation
+
+Run `hatch build`.
+The plugin prints one line for each artifact that it handles:
+
+[source,text]
+----
+[reqstool] plugin ... loaded
+----
+
+If the line is missing, the build did not load the plugin.
+Check that the `[tool.hatch.build.hooks.reqstool]` table exists, because the hook runs only when the table is present.

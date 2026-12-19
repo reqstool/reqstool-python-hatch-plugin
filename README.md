@@ -1,47 +1,56 @@
+# reqstool-python-hatch-plugin
+
 [![Commit Activity](https://img.shields.io/github/commit-activity/m/reqstool/reqstool-python-hatch-plugin?label=commits&style=for-the-badge)](https://github.com/reqstool/reqstool-python-hatch-plugin/pulse)
 [![GitHub Issues](https://img.shields.io/github/issues/reqstool/reqstool-python-hatch-plugin?style=for-the-badge&logo=github)](https://github.com/reqstool/reqstool-python-hatch-plugin/issues)
-[![License](https://img.shields.io/github/license/reqstool/reqstool-python-hatch-plugin?style=for-the-badge&logo=opensourceinitiative)](https://opensource.org/license/mit/)
+[![License](https://img.shields.io/github/license/reqstool/reqstool-python-hatch-plugin?style=for-the-badge&logo=opensourceinitiative)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/reqstool/reqstool-python-hatch-plugin/build.yml?style=for-the-badge&logo=github)](https://github.com/reqstool/reqstool-python-hatch-plugin/actions/workflows/build.yml)
-[![Documentation](https://img.shields.io/badge/Documentation-blue?style=for-the-badge&link=docs)](https://reqstool.github.io)
+[![PyPI](https://img.shields.io/pypi/v/reqstool-python-hatch-plugin?style=for-the-badge&logo=pypi)](https://pypi.org/project/reqstool-python-hatch-plugin/)
 
-# Reqstool Python Hatch Plugin
+Requirements traceability for developers and AI agents, from requirement to code to passing test.
 
-Hatch build hook plugin for [reqstool](https://github.com/reqstool/reqstool-client) that collects decorated code and generates `annotations.yml` during `hatch build`.
+The reqstool Hatch plugin is a build hook that runs during `hatch build`. It scans your code for [reqstool-python-decorators](https://reqstool.github.io/reqstool-python-decorators/) `@Requirements` and `@SVCs`, writes `annotations.yml`, and appends a `reqstool_config.yml` to the sdist. The [reqstool](https://reqstool.github.io/reqstool-client/) client reads the result.
 
-## Installation
+## Install
 
-Add to your `pyproject.toml`:
+Requires Python 3.13 or later. Declare the plugin as a dependency of the build hook in `pyproject.toml`:
 
 ```toml
 [build-system]
-requires = [
-  "hatchling",
-  "reqstool-python-hatch-plugin==<version>",
-]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.hooks.reqstool]
+dependencies = ["reqstool-python-hatch-plugin"]
 ```
 
-## Usage
+Your build tool installs it into the build environment. This works with `hatch build` and `python -m build`.
 
-Configure the plugin in `pyproject.toml`:
+## Example
+
+Configure the hook in the same table:
 
 ```toml
 [tool.hatch.build.hooks.reqstool]
+dependencies = ["reqstool-python-hatch-plugin"]
 sources = ["src", "tests"]
 test_results = ["build/**/junit.xml"]
 dataset_directory = "docs/reqstool"
-output_directory = "build/reqstool"
 ```
 
-The plugin uses [reqstool-python-decorators](https://github.com/reqstool/reqstool-python-decorators) for processing.
+Build:
+
+```bash
+hatch build
+```
 
 ## Documentation
 
-Full documentation can be found [here](https://reqstool.github.io).
+The [reqstool-python-hatch-plugin documentation](https://reqstool.github.io/reqstool-python-hatch-plugin/) covers the install options, the files in the sdist, the status check and all options.
 
 ## Contributing
 
-See the organization-wide [CONTRIBUTING.md](https://github.com/reqstool/.github/blob/main/CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT License.
+MIT. See [LICENSE](LICENSE).

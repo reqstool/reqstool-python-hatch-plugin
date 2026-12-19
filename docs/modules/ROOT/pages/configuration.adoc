@@ -1,72 +1,65 @@
-:page-aliases: 0.1.4@ROOT:configuration.adoc
-== Configuration
+= Configuration
+:description: Reference for the tool.hatch.build.hooks.reqstool keys of the reqstool Hatch plugin and the files that the plugin writes.
 
-The plugin is configured in your `pyproject.toml` file under `[tool.hatch.build.hooks.reqstool]`.
-
-=== Complete Configuration Example
+The plugin reads the `[tool.hatch.build.hooks.reqstool]` table of `pyproject.toml`.
+The hook runs only when the table exists.
+Relative paths resolve against the directory where you run the build, normally the project root.
 
 [source,toml]
 ----
 [tool.hatch.build.hooks.reqstool]
-# Build hook dependency
 dependencies = ["reqstool-python-hatch-plugin"]
-
-# Directories to scan for decorators
-# Default: ["src", "tests"]
 sources = ["src", "tests"]
-
-# Test result file pattern(s)
-# Default: "build/junit.xml"
-test_results = ["build/junit.xml"]
-
-# Directory containing requirements.yml and optional files
-# Default: "docs/reqstool"
+test_results = ["build/**/junit.xml"]
 dataset_directory = "docs/reqstool"
-
-# Output directory for generated annotations
-# Default: "build/reqstool"
 output_directory = "build/reqstool"
 ----
 
-=== Configuration Parameters
+== Keys
 
-==== sources
+[cols="2,2,2,4"]
+|===
+| Key | Type | Default | Description
 
-Directories to scan for `@Requirements` and `@SVCs` decorators.
-Defaults to `["src", "tests"]`.
+| `dependencies`
+| list of strings
+| none
+| Hatch key, not read by the plugin. Installs the plugin into the build environment. See xref:installation.adoc[Installation].
 
-[source,toml]
-----
-sources = ["src", "tests"]
-----
+| `sources`
+| list of strings
+| `[]`
+| Directories to scan for `@Requirements` and `@SVCs` decorators. With no default, the plugin scans nothing and writes an empty `annotations.yml`. Always set it.
 
-==== test_results
+| `test_results`
+| string or list of strings
+| none
+| Glob patterns for the JUnit XML files. The plugin writes the patterns to `reqstool_config.yml` and does not copy the files. Without the key, `reqstool_config.yml` has no `test_results`.
 
-Array of paths or glob patterns for test result files (JUnit XML), as in the poetry plugin.
-A bare string is also accepted and treated as a single pattern.
-Defaults to `"build/junit.xml"`.
+| `dataset_directory`
+| string
+| `reqstool`
+| Directory with `requirements.yml`. The plugin also lists `software_verification_cases.yml` and `manual_verification_results.yml` when they exist. The build fails with `missing mandatory requirements.yml` when the directory has no `requirements.yml`.
 
-[source,toml]
-----
-test_results = ["build/junit.xml"]
-----
+| `output_directory`
+| string
+| `build/reqstool`
+| Directory for the generated `annotations.yml`.
+|===
 
-==== dataset_directory
+== Files that the plugin writes
 
-Directory containing `requirements.yml` and optional reqstool files (`software_verification_cases.yml`, `manual_verification_results.yml`).
-Defaults to `"docs/reqstool"`.
+[cols="2,1,4"]
+|===
+| File | When | Content
 
-[source,toml]
-----
-dataset_directory = "docs/reqstool"
-----
+| `<output_directory>/annotations.yml`
+| Before each artifact
+| The annotations from the `sources` directories.
 
-==== output_directory
+| `reqstool_config.yml` in the sdist
+| After the sdist
+| `language: python`, `build: hatch` and the paths of the dataset files, `annotations.yml` and the `test_results` patterns. It also holds a comment with the project version.
+|===
 
-Output directory for the generated `annotations.yml`.
-Defaults to `"build/reqstool"`.
-
-[source,toml]
-----
-output_directory = "build/reqstool"
-----
+The plugin does not modify the wheel.
