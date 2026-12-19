@@ -1,58 +1,29 @@
-= reqstool Python Hatch Plugin
-:page-aliases: 0.1.4@ROOT:index.adoc
+= reqstool Hatch plugin
+:description: A Hatch build hook that generates annotations.yml from decorated Python code and adds reqstool_config.yml to the sdist during hatch build.
 
-This Hatch build hook generates annotations and assembles reqstool data during `hatch build`. It collects decorated code using https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] and packages everything for consumption by the reqstool CLI.
+The reqstool Hatch plugin is a build hook that runs when you call `hatch build`.
+It scans your Python code for `@Requirements` and `@SVCs` decorators, writes `annotations.yml`, and appends a `reqstool_config.yml` to the sdist.
 
-== Features
+== Where it fits
 
-* *Hatch integration*: Runs automatically as a build hook during `hatch build`
-* *Combines annotations*: Collects `@Requirements` and `@SVCs` decorators from source and test code
-* *Assembles package data*: Includes requirements, test results, and annotations in the built package
-* *Generates config*: Creates a `reqstool_config.yml` with correct paths for the package structure
+reqstool links each requirement to the code that implements it and the tests that verify it.
+You mark the code with the xref:reqstool-python-decorators::index.adoc[Python decorators].
+This plugin collects the marks during your build.
+The xref:reqstool-client::index.adoc[reqstool client] reads the result together with your requirements and your JUnit XML test results, and reports what is done.
 
-== Quick Start
-
-== Add the Plugin
-
-Add the build hook dependency to your `pyproject.toml`:
-
-[source,toml]
-----
-[tool.hatch.build.hooks.reqstool]
-dependencies = ["reqstool-python-hatch-plugin"]
-----
-
-== Default Behavior
-
-The plugin automatically:
-
-1. Runs during `hatch build`
-2. Scans source and test directories for `@Requirements` and `@SVCs` decorators
-3. Generates an `annotations.yml` file in `build/reqstool/`
-4. Creates a `reqstool_config.yml` with paths for the package structure
-5. Includes reqstool data in the built package (sdist/wheel)
-
-== Minimal Setup
-
-[source]
-----
-my-project/
-├── pyproject.toml
-├── docs/
-│   └── reqstool/
-│       └── requirements.yml  (mandatory)
-├── src/
-└── tests/
-----
-
-Run `hatch build` and the annotations will be generated automatically.
+If you build with Poetry, use the xref:reqstool-python-poetry-plugin::index.adoc[Poetry plugin] instead.
 
 == Prerequisites
 
-* Python 3.13+
-* https://hatch.pypa.io/[Hatch]
-* https://github.com/reqstool/reqstool-python-decorators[reqstool-python-decorators] as a project dependency
+* Python 3.13 or later
+* Hatch, or another build frontend that supports `hatchling`, such as `python -m build`
+* The xref:reqstool-python-decorators::installation.adoc[reqstool-python-decorators] package as a dependency of your project
+* A dataset directory that contains `requirements.yml`
+* The xref:reqstool-client::installation.adoc[reqstool client] to check the result
 
-== License
+== Next steps
 
-MIT License.
+* xref:installation.adoc[Install the plugin]
+* xref:usage.adoc[Build your project and check the status]
+* xref:configuration.adoc[Look up the options]
+* xref:reqstool::getting-started.adoc[Getting started]
